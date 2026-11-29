@@ -4,13 +4,13 @@
   "forceUpdateEnabled": false,
   "updateTitle": "Update Available",
   "updateMessage": "A newer version of Warranty Vault is available with important improvements.",
-  "playStoreUrl": "https://play.google.com/store/apps/details?id=com.example.warrantyvault",
+  "playStoreUrl": "https://play.google.com/store/apps/details?id=com.falakabid.warrantyvault",
   "adsEnabled": true,
   "bannerEnabled": true,
   "nativeEnabled": true,
   "rewardedEnabled": true,
   "rewardedOnNavigation": true,
-  "bannerAdUnitId": "ca-app-pub-3940256099942544/9214589741",
-  "nativeAdUnitId": "ca-app-pub-3940256099942544/2247696110",
-  "rewardedAdUnitId": "ca-app-pub-3940256099942544/5224354917"
+  "bannerAdUnitId": "ca-app-pub-8633936066750748/5237243051",
+  "nativeAdUnitId": "ca-app-pub-8633936066750748/2666920030",
+  "rewardedAdUnitId": "ca-app-pub-8633936066750748/3778042918"
 }
