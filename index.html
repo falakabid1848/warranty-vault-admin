@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Warranty Vault — Remote Control Dashboard</title>
+  <style>
+    :root {
+      --bg: #06122b;
+      --card: #0c1d42;
+      --card-border: #1a3163;
+      --primary: #155eef;
+      --cyan: #38bdf8;
+      --text: #e8f0fe;
+      --muted: #94a3b8;
+      --success: #10b981;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top right, #0f2961, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px 64px;
+    }
+    .container { max-width: 860px; margin: 0 auto; }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px; margin-bottom: 24px;
+    }
+    .brand h1 { margin: 0; font-size: 1.6rem; font-weight: 800; }
+    .brand h1 span { color: var(--cyan); }
+    .brand p { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 20px;
+    }
+    .card h2 {
+      margin: 0 0 14px; font-size: 1rem; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--cyan);
+    }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; }
+    .field input, .field textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--card-border); background: #071533;
+      color: var(--text); font-size: 0.92rem;
+    }
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .toggle-row:last-child { border-bottom: none; }
+    .toggle-title { font-size: 0.92rem; font-weight: 600; }
+    .toggle-sub { font-size: 0.78rem; color: var(--muted); }
+    input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--cyan); cursor: pointer; }
+    .actions {
+      display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px;
+    }
+    button {
+      border: none; border-radius: 12px; padding: 11px 18px;
+      font-weight: 700; font-size: 0.9rem; cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-cyan { background: var(--cyan); color: #04223b; }
+    .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--card-border); }
+    .status {
+      margin-top: 14px; padding: 10px 14px; border-radius: 10px;
+      font-size: 0.88rem; display: none;
+    }
+    .status.ok { display: block; background: rgba(16,185,129,0.16); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.4); }
+    .status.err { display: block; background: rgba(245,158,11,0.16); color: #fcd34d; border: 1px solid rgba(245,158,11,0.4); }
+    pre {
+      background: #050f24; border: 1px solid var(--card-border);
+      border-radius: 12px; padding: 14px; overflow-x: auto; font-size: 0.8rem; color: #cbd5e1;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>Warranty <span>Vault</span> Admin</h1>
+        <p>Remote Force Update &amp; AdMob Control • Free Static Hosting</p>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Force Update Control</h2>
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-title">Force Update Enabled</div>
+            <div class="toggle-sub">Blocks app use below Minimum Version Code</div>
+          </div>
+          <input type="checkbox" id="forceUpdateEnabled" />
+        </div>
+        <div class="field" style="margin-top:12px;">
+          <label>Minimum Version Code (Force Update below this)</label>
+          <input type="number" id="minVersionCode" min="1" />
+        </div>
+        <div class="field">
+          <label>Latest Version Code (Soft Update prompt below this)</label>
+          <input type="number" id="latestVersionCode" min="1" />
+        </div>
+        <div class="field">
+          <label>Update Dialog Title</label>
+          <input type="text" id="updateTitle" />
+        </div>
+        <div class="field">
+          <label>Update Dialog Message</label>
+          <textarea id="updateMessage" rows="2"></textarea>
+        </div>
+        <div class="field">
+          <label>Google Play Store URL</label>
+          <input type="text" id="playStoreUrl" />
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>AdMob Ads Control</h2>
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-title">Master Ads Switch</div>
+            <div class="toggle-sub">Turn OFF to disable all ads instantly</div>
+          </div>
+          <input type="checkbox" id="adsEnabled" />
+        </div>
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-title">Banner Ad</div>
+            <div class="toggle-sub">Bottom bar on Vault Home</div>
+          </div>
+          <input type="checkbox" id="bannerEnabled" />
+        </div>
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-title">Native Ad</div>
+            <div class="toggle-sub">Sponsored card in Vault list</div>
+          </div>
+          <input type="checkbox" id="nativeEnabled" />
+        </div>
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-title">Rewarded Video Ads</div>
+            <div class="toggle-sub">24h Ad-Free button &amp; rewarded flow</div>
+          </div>
+          <input type="checkbox" id="rewardedEnabled" />
+        </div>
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-title">Rewarded Ad on Add / Detail</div>
+            <div class="toggle-sub">Show rewarded ad when opening or adding items</div>
+          </div>
+          <input type="checkbox" id="rewardedOnNavigation" />
+        </div>
+        <div class="field" style="margin-top:12px;">
+          <label>Banner Ad Unit ID</label>
+          <input type="text" id="bannerAdUnitId" />
+        </div>
+        <div class="field">
+          <label>Native Ad Unit ID</label>
+          <input type="text" id="nativeAdUnitId" />
+        </div>
+        <div class="field">
+          <label>Rewarded Ad Unit ID</label>
+          <input type="text" id="rewardedAdUnitId" />
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+      <h2>Publish Changes (Free GitHub Pages / Static Host)</h2>
+      <div class="grid">
+        <div class="field">
+          <label>GitHub Repo (owner/repo)</label>
+          <input type="text" id="ghRepo" placeholder="username/warranty-vault-admin" />
+        </div>
+        <div class="field">
+          <label>GitHub Branch &amp; File Path</label>
+          <input type="text" id="ghPath" value="main:config.json" />
+        </div>
+      </div>
+      <div class="field">
+        <label>GitHub Personal Access Token (stored only in your browser)</label>
+        <input type="password" id="ghToken" placeholder="ghp_..." />
+      </div>
+      <div class="actions">
+        <button class="btn-cyan" onclick="publishToGitHub()">Publish Live to GitHub</button>
+        <button class="btn-primary" onclick="downloadConfig()">Download config.json</button>
+        <button class="btn-outline" onclick="copyConfig()">Copy JSON</button>
+      </div>
+      <div id="status" class="status"></div>
+      <h2 style="margin-top:18px;">Live JSON Preview</h2>
+      <pre id="jsonPreview"></pre>
+    </div>
+  </div>
+
+  <script>
+    const fields = [
+      "forceUpdateEnabled", "minVersionCode", "latestVersionCode",
+      "updateTitle", "updateMessage", "playStoreUrl",
+      "adsEnabled", "bannerEnabled", "nativeEnabled",
+      "rewardedEnabled", "rewardedOnNavigation",
+      "bannerAdUnitId", "nativeAdUnitId", "rewardedAdUnitId"
+    ];
+
+    function getConfigObject() {
+      return {
+        minVersionCode: Number(document.getElementById("minVersionCode").value) || 1,
+        latestVersionCode: Number(document.getElementById("latestVersionCode").value) || 1,
+        forceUpdateEnabled: document.getElementById("forceUpdateEnabled").checked,
+        updateTitle: document.getElementById("updateTitle").value,
+        updateMessage: document.getElementById("updateMessage").value,
+        playStoreUrl: document.getElementById("playStoreUrl").value,
+        adsEnabled: document.getElementById("adsEnabled").checked,
+        bannerEnabled: document.getElementById("bannerEnabled").checked,
+        nativeEnabled: document.getElementById("nativeEnabled").checked,
+        rewardedEnabled: document.getElementById("rewardedEnabled").checked,
+        rewardedOnNavigation: document.getElementById("rewardedOnNavigation").checked,
+        bannerAdUnitId: document.getElementById("bannerAdUnitId").value.trim(),
+        nativeAdUnitId: document.getElementById("nativeAdUnitId").value.trim(),
+        rewardedAdUnitId: document.getElementById("rewardedAdUnitId").value.trim()
+      };
+    }
+
+    function applyConfigToForm(cfg) {
+      document.getElementById("minVersionCode").value = cfg.minVersionCode ?? 1;
+      document.getElementById("latestVersionCode").value = cfg.latestVersionCode ?? 1;
+      document.getElementById("forceUpdateEnabled").checked = !!cfg.forceUpdateEnabled;
+      document.getElementById("updateTitle").value = cfg.updateTitle ?? "Update Available";
+      document.getElementById("updateMessage").value = cfg.updateMessage ?? "";
+      document.getElementById("playStoreUrl").value = cfg.playStoreUrl ?? "";
+      document.getElementById("adsEnabled").checked = cfg.adsEnabled !== false;
+      document.getElementById("bannerEnabled").checked = cfg.bannerEnabled !== false;
+      document.getElementById("nativeEnabled").checked = cfg.nativeEnabled !== false;
+      document.getElementById("rewardedEnabled").checked = cfg.rewardedEnabled !== false;
+      document.getElementById("rewardedOnNavigation").checked = cfg.rewardedOnNavigation !== false;
+      document.getElementById("bannerAdUnitId").value = cfg.bannerAdUnitId ?? "";
+      document.getElementById("nativeAdUnitId").value = cfg.nativeAdUnitId ?? "";
+      document.getElementById("rewardedAdUnitId").value = cfg.rewardedAdUnitId ?? "";
+      updatePreview();
+    }
+
+    function updatePreview() {
+      document.getElementById("jsonPreview").textContent = JSON.stringify(getConfigObject(), null, 2);
+    }
+
+    function showStatus(msg, ok) {
+      const el = document.getElementById("status");
+      el.textContent = msg;
+      el.className = "status " + (ok ? "ok" : "err");
+    }
+
+    function downloadConfig() {
+      const blob = new Blob([JSON.stringify(getConfigObject(), null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "config.json";
+      a.click();
+      showStatus("Downloaded config.json — upload it to your static host.", true);
+    }
+
+    async function copyConfig() {
+      await navigator.clipboard.writeText(JSON.stringify(getConfigObject(), null, 2));
+      showStatus("JSON copied to clipboard.", true);
+    }
+
+    async function publishToGitHub() {
+      const repo = document.getElementById("ghRepo").value.trim();
+      const [branch, path] = document.getElementById("ghPath").value.trim().split(":");
+      const token = document.getElementById("ghToken").value.trim();
+      if (!repo || !branch || !path || !token) {
+        showStatus("Enter GitHub Repo, Branch:Path, and Personal Access Token.", false);
+        return;
+      }
+      localStorage.setItem("wv_gh_repo", repo);
+      localStorage.setItem("wv_gh_path", `${branch}:${path}`);
+      localStorage.setItem("wv_gh_token", token);
+
+      try {
+        const apiUrl = `https://api.github.com/repos/${repo}/contents/${path}?ref=${branch}`;
+        const getRes = await fetch(apiUrl, { headers: { Authorization: `Bearer ${token}` } });
+        let sha = undefined;
+        if (getRes.ok) {
+          const existing = await getRes.json();
+          sha = existing.sha;
+        }
+        const content = btoa(unescape(encodeURIComponent(JSON.stringify(getConfigObject(), null, 2))));
+        const putRes = await fetch(`https://api.github.com/repos/${repo}/contents/${path}`, {
+          method: "PUT",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            message: "Update Warranty Vault remote config",
+            content,
+            branch,
+            sha
+          })
+        });
+        if (!putRes.ok) {
+          const err = await putRes.json();
+          throw new Error(err.message || "GitHub API error");
+        }
+        showStatus("Published live to GitHub! GitHub Pages updates in ~30 seconds.", true);
+      } catch (e) {
+        showStatus("Publish failed: " + e.message, false);
+      }
+    }
+
+    fields.forEach(id => {
+      document.getElementById(id).addEventListener("input", updatePreview);
+      document.getElementById(id).addEventListener("change", updatePreview);
+    });
+
+    document.getElementById("ghRepo").value = localStorage.getItem("wv_gh_repo") || "";
+    document.getElementById("ghPath").value = localStorage.getItem("wv_gh_path") || "main:config.json";
+    document.getElementById("ghToken").value = localStorage.getItem("wv_gh_token") || "";
+
+    fetch("./config.json?t=" + Date.now())
+      .then(r => r.json())
+      .then(applyConfigToForm)
+      .catch(() => updatePreview());
+  </script>
+</body>
+</html>
